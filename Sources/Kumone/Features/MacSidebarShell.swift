@@ -105,10 +105,10 @@ struct MacSidebarShell<Sidebar: View, Detail: View, Tint: View>: View {
         }
         // The page paints the toolbar's band itself (backdrop, tint, title),
         // so it slides with the page; the toolbar draws nothing of its own.
-        .toolbarBackground(.hidden, for: .windowToolbar)
+        .compatToolbarBackgroundHidden()
         // The title is the page's own (`PageNavigationBand`), so it can sit at
         // the page's edge; the system one would stay beside the toggle.
-        .toolbar(removing: .title)
+        .compatToolbarRemovingTitle()
     }
 
     private var page: some View {

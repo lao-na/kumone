@@ -142,7 +142,7 @@ struct StorageSpaceView: View {
             }
         }
         #if os(macOS)
-        .onChange(of: settings.audioCacheLimit) { _, _ in
+        .compatOnChange(of: settings.audioCacheLimit) {
             Task { await model.reload() }
         }
         #else

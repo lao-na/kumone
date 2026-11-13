@@ -19,7 +19,7 @@ struct SettingsSheet: View {
     @State private var path: [SettingsView.SettingsPage] = []
 
     var body: some View {
-        NavigationStack(path: $path) {
+        CompatPathNavigationStack(path: $path) {
             SettingsView()
                 .navigationTitle("设置")
                 .navigationBarTitleDisplayMode(titleDisplayMode)
@@ -28,7 +28,7 @@ struct SettingsSheet: View {
                         Button("完成") { dismiss() }
                     }
                 }
-                .navigationDestination(for: SettingsView.SettingsPage.self) { page in
+                .compatNavigationDestination(for: SettingsView.SettingsPage.self) { page in
                     switch page {
                     case .storage:
                         StorageSpaceView {
@@ -65,7 +65,7 @@ struct SettingsView: View {
 
     var body: some View {
         #if os(macOS)
-        NavigationStack(path: $navigationPath) { settingsForm }
+        CompatPathNavigationStack(path: $navigationPath) { settingsForm }
             .toolbar {
                 if !navigationPath.isEmpty {
                     ToolbarItem(placement: .navigation) {
@@ -292,7 +292,7 @@ struct SettingsView: View {
         }
         .formStyle(.grouped)
         #if os(macOS)
-        .navigationDestination(for: SettingsPage.self) { page in
+        .compatNavigationDestination(for: SettingsPage.self) { page in
             Group {
                 switch page {
                 case .storage:
@@ -304,7 +304,7 @@ struct SettingsView: View {
                 }
             }
             .navigationBarBackButtonHidden()
-            .toolbar(removing: .title)
+            .compatToolbarRemovingTitle()
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     switch page {

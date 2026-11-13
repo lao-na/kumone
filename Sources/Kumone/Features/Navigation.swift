@@ -116,7 +116,7 @@ extension Array where Element == Destination {
 /// Registers all shared navigation destinations on a stack.
 struct DestinationsModifier: ViewModifier {
     func body(content: Content) -> some View {
-        content.navigationDestination(for: Destination.self) { destination in
+        content.compatNavigationDestination(for: Destination.self) { destination in
             Group {
                 switch destination {
                 case .downloaded:

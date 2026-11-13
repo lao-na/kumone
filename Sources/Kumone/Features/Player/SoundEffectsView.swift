@@ -64,7 +64,7 @@ private struct SoundEffectsPresentationModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content.sheet(isPresented: $isPresented) {
-            NavigationStack {
+            CompatNavigationStack {
                 SoundEffectsPage(initialSection: .equalizer)
                     .environmentObject(settings)
                     .toolbar {

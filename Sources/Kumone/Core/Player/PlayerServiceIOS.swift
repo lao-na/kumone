@@ -690,6 +690,15 @@ final class PlayerService: ObservableObject {
 
     private func startPlaying(_ track: Track,
                               localLease: OfflinePlaybackLease? = nil, resumeAt: TimeInterval = 0) {
+        #if os(iOS)
+        // Re-activate the audio session before every play attempt. The session
+        // can be deactivated by the system after an interruption (phone call,
+        // Siri, etc.) or when the app was in the background for a while. If it
+        // is not active when AVPlayer loads, the first song silently fails
+        // with "cannot decode" while a second try after the session wakes
+        // succeeds — exactly what #210 describes.
+        try? AVAudioSession.sharedInstance().setActive(true)
+        #endif
         offlineScan?.cancel()
         offlineScan = nil
         offlineScanID = UUID()
@@ -756,12 +765,16 @@ final class PlayerService: ObservableObject {
         }
         guard generation == resolveGeneration else { return }
 
+        // First cache lookup skips third-party copies so the service's own
+        // source is preferred. A song that once fell through to a third-party
+        // source would otherwise stick in the cache and never be re-resolved
+        // from the service again (#206).
         if cacheEnabled {
             do {
                 if let cached = try await AudioCache.shared.entry(
                     for: track.id,
                     requestedQuality: quality,
-                    allowsUnblock: allowsUnblock
+                    allowsUnblock: false
                 ) {
                     guard generation == resolveGeneration else { return }
                     let lease = await AudioCache.shared.retain(cached)
@@ -770,9 +783,6 @@ final class PlayerService: ObservableObject {
                         return
                     }
                     servedQuality = cached.metadata.servedQuality
-                    if case .unblock(let source) = cached.metadata.source {
-                        unblockSource = source
-                    }
                     _ = await installResolvedAsset(
                         AVURLAsset(url: cached.fileURL),
                         for: track,
@@ -829,6 +839,11 @@ final class PlayerService: ObservableObject {
 
         // The service refused — try third-party sources (unblock-style).
         if resolvedURL == nil || data?.freeTrialInfo != nil, allowsUnblock {
+            // Before resolving a brand-new third-party stream, try a cached
+            // third-party copy: it avoids a network round-trip and plays the
+            // same file that would be fetched again (#206).
+            if cacheEnabled, await loadFallbackCache(for: track, generation: generation, allowsUnblock: allowsUnblock, resumeAt: resumeAt) { return }
+            guard generation == resolveGeneration else { return }
             if await resolveAndLoadUnblocked(track, generation: generation, resumeAt: resumeAt) { return }
         }
         guard generation == resolveGeneration else { return }

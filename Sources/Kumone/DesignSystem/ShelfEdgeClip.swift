@@ -48,7 +48,7 @@ private struct WindowHorizontalInsetsPublisher: ViewModifier {
     func body(content: Content) -> some View {
         content
             .environment(\.windowHorizontalInsets, insets)
-            .onGeometryChange(for: WindowHorizontalInsets.self) { proxy in
+            .compatOnGeometryChange(for: WindowHorizontalInsets.self) { proxy in
                 WindowHorizontalInsets(leading: proxy.safeAreaInsets.leading,
                                        trailing: proxy.safeAreaInsets.trailing)
             } action: { insets = $0 }

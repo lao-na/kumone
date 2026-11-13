@@ -776,8 +776,21 @@ final class DownloadManager: ObservableObject {
             guard current(job) else { return }
             if let resumeData { try? await persistence.saveResumeData(resumeData, jobID: job.id) }
             guard current(job) else { return }
+            // -3000 (NSURLErrorCannotDecodeRawData) usually means the CDN
+            // returned an undecodable response — often an expired or invalid
+            // download URL. Discard any resume data and re-resolve the URL
+            // from scratch, allowing up to 2 attempts (#200).
+            let isStaleURLError = domain == NSURLErrorDomain && code == NSURLErrorCannotDecodeRawData
             if ConnectivityFailure.matches(NSError(domain: domain, code: code)) {
                 await fail(job: job, error: NSError(domain: domain, code: code))
+            } else if isStaleURLError, job.retries < 2 {
+                try? await persistence.saveResumeData(nil, jobID: job.id)
+                guard current(job), let i = index(job.id) else { return }
+                catalog.jobs[i].retries += 1
+                catalog.jobs[i].attempt = nil
+                catalog.jobs[i].status = .queued
+                catalog.jobs[i].receivedBytes = 0
+                publish(); try? await persist(); schedule()
             } else {
                 let hadResumeData = await persistence.resumeData(jobID: job.id) != nil
                 guard current(job) else { return }

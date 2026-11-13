@@ -354,7 +354,7 @@ public struct IOSMainWindow: View {
         _ tab: IOSTab,
         @ViewBuilder _ content: () -> Content
     ) -> some View {
-        NavigationStack(path: binding(for: tab)) {
+        CompatPathNavigationStack(path: binding(for: tab)) {
             content().appDestinations()
         }
         .publishesWindowHorizontalInsets()

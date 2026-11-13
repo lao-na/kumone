@@ -180,7 +180,7 @@ struct AlbumDetailView: View {
                 }
                 .buttonStyle(.plain)
                 .sheet(isPresented: $showFullDescription) {
-                    NavigationStack {
+                    CompatNavigationStack {
                         ScrollView {
                             Text(description)
                                 .font(.system(size: 14))

@@ -23,7 +23,7 @@ struct MainWindow: View {
     @State private var localPath: [Destination] = []
     @State private var showLogin = false
     @State private var mainColumnGeometry = MainColumnGeometry()
-    @State private var columnVisibility: NavigationSplitViewVisibility = .all
+    @State private var columnVisibility: CompatColumnVisibility = .all
     @State private var nowPlayingChromeHidden = false
     @State private var nowPlayingChromeTask: Task<Void, Never>?
 
@@ -68,13 +68,12 @@ struct MainWindow: View {
             }
         }
         #else
-        NavigationSplitView(columnVisibility: $columnVisibility) {
+        CompatNavigationSplitView(columnVisibility: $columnVisibility) {
             SidebarView(selection: $selection, showLogin: $showLogin)
-                .navigationSplitViewColumnWidth(min: 200, ideal: Theme.Layout.sidebarWidth, max: 280)
+                .compatSplitViewColumnWidth(min: 200, ideal: Theme.Layout.sidebarWidth, max: 280)
         } detail: {
             measuredDetail
         }
-        .navigationSplitViewStyle(.balanced)
         .overlay(alignment: .trailing) {
             if settings.showMainWindowAmbientBackground {
                 MainColumnAmbientOverlay(
@@ -89,7 +88,7 @@ struct MainWindow: View {
 
     private var measuredDetail: some View {
         detailStack
-            .onGeometryChange(for: MainColumnGeometry.Layout.self) { proxy in
+            .compatOnGeometryChange(for: MainColumnGeometry.Layout.self) { proxy in
                 MainColumnGeometry.Layout(frame: proxy.frame(in: .named("mainWindow")))
             } action: { layout in
                 mainColumnGeometry.update(layout)
@@ -291,7 +290,7 @@ struct MainWindow: View {
                         .background(ArrowCursorOverride())
                         // Resolve the slide at the page boundary, including artwork
                         // inserted asynchronously while the transition is running.
-                        .geometryGroup()
+                        .compatGeometryGroup()
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
@@ -315,7 +314,7 @@ struct MainWindow: View {
     }
 
     private var detailStack: some View {
-        NavigationStack(path: pathBinding) {
+        CompatPathNavigationStack(path: pathBinding) {
             rootView
                 .playerContentInset()
                 .appDestinations()

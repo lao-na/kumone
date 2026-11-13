@@ -54,7 +54,7 @@ struct AutoMixDebugPanel: View {
             HStack {
                 Toggle(isOn: $alwaysOnTop) { Text(verbatim: "Always on top") }
                     .toggleStyle(.checkbox)
-                    .onChange(of: alwaysOnTop) { _, on in setFloating(on) }
+                    .compatOnChange(of: alwaysOnTop) { on in setFloating(on) }
                 Spacer()
                 Text(verbatim: "mirror of PlayerService — read only")
                     .foregroundStyle(.tertiary)

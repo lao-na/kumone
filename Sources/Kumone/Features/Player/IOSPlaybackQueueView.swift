@@ -7,7 +7,7 @@ struct IOSPlaybackQueueView: View {
     @EnvironmentObject private var toasts: ToastCenter
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             ScrollView(showsIndicators: false) {
                 LazyVStack(alignment: .leading, spacing: 2) {
                     PlaybackHandoffList()
